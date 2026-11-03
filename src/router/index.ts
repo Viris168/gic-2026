@@ -1,10 +1,6 @@
 import { createRouter, createWebHistory, type RouterHistory } from "vue-router";
 import { useSessionStore } from "../stores/session";
 import EventsPage from "../pages/EventsPage.vue";
-import EventDetailPage from "../pages/EventDetailPage.vue";
-import MyBookingsPage from "../pages/MyBookingsPage.vue";
-import NewEventPage from "../pages/NewEventPage.vue";
-import NotFoundPage from "../pages/NotFoundPage.vue";
 
 declare module "vue-router" {
   interface RouteMeta {
@@ -36,8 +32,9 @@ export function makeRouter(history: RouterHistory = createWebHistory()) {
   // If the route has meta.organiserOnly and the session is not an organiser,
   // redirect to { name: "events", query: { denied: "1" } }.
   router.beforeEach((to) => {
+    if (!to.meta.organiserOnly) return;
     const session = useSessionStore();
-    if (to.meta.organiserOnly && !session.isOrganiser) {
+    if (!session.isOrganiser) {
       return { name: "events", query: { denied: "1" } };
     }
   });

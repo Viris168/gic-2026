@@ -12,10 +12,19 @@ const emit = defineEmits<{ submit: [input: BookingInput] }>();
 // TODO C4: onSubmit(): set submitted; stop if there are errors;
 //          otherwise emit "submit" with the trimmed name and email, and seats
 
+const form = reactive<BookingInput>({ name: "", email: "", seats: 1 });
+const submitted = ref(false);
 
+const input = computed<BookingInput>(() => ({
+  name: form.name.trim(),
+  email: form.email.trim(),
+  seats: form.seats,
+}));
+const errors = computed(() => validateBooking(input.value, props.seatsLeft));
 
 function onSubmit() {
-  void [computed, reactive, ref, hasErrors, validateBooking, props, emit];
+  submitted.value = true;
+  if (!hasErrors(errors.value)) emit("submit", input.value);
 }
 </script>
 
@@ -26,20 +35,23 @@ function onSubmit() {
   <form novalidate @submit.prevent="onSubmit">
     <label>
       Name
-      <input name="name" autocomplete="name" />
+      <input v-model="form.name" name="name" autocomplete="name" />
     </label>
+    <p v-if="submitted && errors.name" class="error">{{ errors.name }}</p>
 
     <label>
       Email
-      <input name="email" type="email" autocomplete="email" />
+      <input v-model="form.email" name="email" type="email" autocomplete="email" />
     </label>
+    <p v-if="submitted && errors.email" class="error">{{ errors.email }}</p>
 
     <label>
       Seats
-      <input name="seats" type="number" min="1" max="4" />
+      <input v-model.number="form.seats" name="seats" type="number" min="1" max="4" />
     </label>
+    <p v-if="submitted && errors.seats" class="error">{{ errors.seats }}</p>
 
-    <button type="submit">Book</button>
+    <button type="submit" :disabled="pending">{{ pending ? "Booking..." : "Book" }}</button>
   </form>
 </template>
 
